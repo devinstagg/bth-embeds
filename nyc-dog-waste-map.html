@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
+<title>NYC Dog Waste Map — Better Together Here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #40537A; --gold: #CA9B52; --bg: #fff; --text: #1a1a1a;
+  --muted: #666; --faint: #aaa; --border: rgba(0,0,0,0.09); --surface: #f5f4f0;
+}
+html, body { width: 100%; overflow-x: hidden; }
+body { font-family: 'DM Sans', -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 1.5rem 1rem 2rem; -webkit-font-smoothing: antialiased; }
+.container { max-width: 680px; margin: 0 auto; }
+.eyebrow { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; }
+h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(20px,5vw,30px); font-weight: 700; line-height: 1.2; margin-bottom: .4rem; }
+.subhed { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: 1.25rem; }
+.toggle-row { display: flex; gap: 0; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.toggle-btn { flex: 1; padding: 9px 4px; background: var(--bg); border: none; border-right: 1px solid var(--border); font-family: inherit; font-size: 11px; cursor: pointer; color: var(--muted); text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; line-height: 1.3; }
+.toggle-btn:last-child { border-right: none; }
+.toggle-btn.active { background: var(--navy); color: #fff; }
+#leafmap { width: 100%; height: 460px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: .875rem; background: #e8edf2; }
+@media(min-width:520px){ #leafmap{height:520px;} }
+
+/* Custom pin styling */
+.bth-pin { display: flex; align-items: center; justify-content: center; border-radius: 50%; color: white; font-weight: 600; font-family: 'DM Sans', sans-serif; border: 2.5px solid white; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; transition: transform .15s; line-height: 1; }
+.bth-pin:active { transform: scale(1.15); }
+
+/* Popup */
+.bth-popup .leaflet-popup-content-wrapper { border-radius: 12px !important; box-shadow: 0 4px 20px rgba(0,0,0,.13) !important; padding: 0 !important; border: 1px solid rgba(0,0,0,.08); }
+.bth-popup .leaflet-popup-content { margin: 0 !important; }
+.bth-popup .leaflet-popup-tip-container { display: none; }
+.pp { padding: 13px 15px; min-width: 200px; font-family: 'DM Sans', sans-serif; }
+.pp-name { font-family: 'Playfair Display', Georgia, serif; font-size: 15px; font-weight: 700; margin-bottom: 3px; color: #1a1a1a; }
+.pp-street { font-size: 10px; color: #999; margin-bottom: 9px; padding-bottom: 8px; border-bottom: 1px solid #f0eeea; }
+.pp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+.pp-stat { background: #f5f4f0; border-radius: 6px; padding: 6px 4px; text-align: center; }
+.pp-val { font-size: 17px; font-weight: 500; line-height: 1; color: #1a1a1a; }
+.pp-lbl { font-size: 9px; color: #aaa; text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+.pp-verdict { font-size: 10px; font-weight: 500; padding: 3px 9px; border-radius: 20px; display: inline-block; }
+
+/* Legend */
+.legend-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+.leg-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+.leg-note { font-size: 10px; color: var(--faint); width: 100%; }
+
+.note { font-size: 11px; color: var(--faint); line-height: 1.6; }
+.bth-credit { margin-top: .875rem; padding-top: .875rem; border-top: .5px solid var(--border); font-size: 11px; color: var(--faint); display: flex; align-items: center; gap: 5px; }
+.bth-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--navy); flex-shrink: 0; }
+a { color: var(--gold); text-decoration: none; }
+@media(min-width:520px){ body{padding:2rem 1.5rem 2.5rem;} .toggle-btn{font-size:12px;padding:10px 6px;} }
+</style>
+</head>
+<body>
+<div class="container">
+  <p class="eyebrow">Better Together Here · Interactive Map</p>
+  <h1>Where we counted — and what we found</h1>
+  <p class="subhed">Each pin marks the exact survey street. Tap any pin for the full data breakdown. Toggle between metrics to see how the picture changes.</p>
+
+  <div class="toggle-row">
+    <button class="toggle-btn active" onclick="setMetric('waste')">Observed waste</button>
+    <button class="toggle-btn" onclick="setMetric('per100waste')">Waste /100 dogs</button>
+    <button class="toggle-btn" onclick="setMetric('complaints')">311 complaints</button>
+    <button class="toggle-btn" onclick="setMetric('per100comp')">Complaints /100</button>
+  </div>
+
+  <div id="leafmap"></div>
+  <div class="legend-row" id="legend"></div>
+
+  <p class="note">Each pin marks the center of the 1,000-foot survey corridor (2,000 ft total surveyed per neighborhood), March 9–10, 2026.</p>
+  <div class="bth-credit"><div class="bth-dot"></div><span>Better Together Here — <a href="https://bettertogetherhere.com">bettertogetherhere.com</a></span></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+var D = [
+  {name:"Washington Heights", street:"Riverside Dr (158th–161st St)",   borough:"Manhattan", waste:33, complaints:243, dogs:2589, per100waste:1.27, per100comp:9.39,  lat:40.8383, lng:-73.9464},
+  {name:"Park Slope",          street:"6th Ave (1st–5th St)",            borough:"Brooklyn",  waste:18, complaints:26,  dogs:8821, per100waste:0.20, per100comp:0.29,  lat:40.6685, lng:-73.9826},
+  {name:"Upper East Side",     street:"2nd Ave (78th–82nd St)",          borough:"Manhattan", waste:14, complaints:15,  dogs:3325, per100waste:0.42, per100comp:0.45,  lat:40.7745, lng:-73.9545},
+  {name:"Hell's Kitchen",      street:"9th Ave (44th–48th St)",          borough:"Manhattan", waste:14, complaints:8,   dogs:4365, per100waste:0.32, per100comp:0.18,  lat:40.7612, lng:-73.9926},
+  {name:"Greenwich Village",   street:"Hudson St (Christopher–St. Luke's Pl)", borough:"Manhattan", waste:14, complaints:3,  dogs:5135, per100waste:0.27, per100comp:0.06, lat:40.7327, lng:-74.0060},
+  {name:"Harlem",              street:"Malcolm X Blvd (124th–128th St)", borough:"Manhattan", waste:8,  complaints:48,  dogs:3387, per100waste:0.24, per100comp:1.42,  lat:40.8085, lng:-73.9482},
+  {name:"Sunset Park",         street:"49th St (3rd–4th Ave)",           borough:"Brooklyn",  waste:8,  complaints:76,  dogs:3331, per100waste:0.24, per100comp:2.28,  lat:40.6494, lng:-74.0058},
+  {name:"Chelsea",             street:"8th Ave (18th–22nd St)",          borough:"Manhattan", waste:6,  complaints:24,  dogs:7813, per100waste:0.08, per100comp:0.31,  lat:40.7454, lng:-74.0007},
+  {name:"Bushwick",            street:"Knickerbocker Ave (Menahan–Himrod St)", borough:"Brooklyn", waste:5, complaints:22, dogs:2429, per100waste:0.21, per100comp:0.91, lat:40.6951, lng:-73.9222},
+  {name:"Lower East Side",     street:"Orchard St (Delancey–Broome St)", borough:"Manhattan", waste:5,  complaints:29,  dogs:4731, per100waste:0.11, per100comp:0.61,  lat:40.7183, lng:-73.9893},
+  {name:"Flatbush",            street:"Flatbush Ave (Parkside–Caton Ave)",borough:"Brooklyn",  waste:4,  complaints:155, dogs:4444, per100waste:0.09, per100comp:3.49,  lat:40.6508, lng:-73.9614},
+  {name:"Upper West Side",     street:"Amsterdam Ave (81st–85th St)",    borough:"Manhattan", waste:4,  complaints:29,  dogs:7976, per100waste:0.05, per100comp:0.36,  lat:40.7853, lng:-73.9766},
+  {name:"Astoria",             street:"Steinway St (31st–34th Ave)",     borough:"Queens",    waste:3,  complaints:11,  dogs:1957, per100waste:0.15, per100comp:0.56,  lat:40.7715, lng:-73.9308},
+  {name:"Crown Heights",       street:"Carroll St (Nostrand–New York Ave)",borough:"Brooklyn", waste:3, complaints:50,  dogs:2992, per100waste:0.10, per100comp:1.67,  lat:40.6710, lng:-73.9455},
+  {name:"FiDi",                street:"Fulton St (Broadway–Gold St)",    borough:"Manhattan", waste:3,  complaints:3,   dogs:2982, per100waste:0.10, per100comp:0.10,  lat:40.7088, lng:-74.0072}
+];
+
+var METRICS = {
+  waste:       {key:'waste',       max:33,   colors:['#3B6D11','#639922','#BA7517','#D85A30','#A32D2D'], breaks:[3,6,11,24],       labels:['1–3','4–6','7–11','12–24','25+']},
+  per100waste: {key:'per100waste', max:1.27, colors:['#3B6D11','#639922','#BA7517','#D85A30','#A32D2D'], breaks:[.10,.20,.30,1.00], labels:['<0.10','0.10–0.19','0.20–0.29','0.30–0.99','1.00+']},
+  complaints:  {key:'complaints',  max:243,  colors:['#F4C0D1','#ED93B1','#D4537E','#993556','#4B1528'], breaks:[10,39,99,199],     labels:['<10','10–39','40–99','100–199','200+']},
+  per100comp:  {key:'per100comp',  max:9.39, colors:['#F4C0D1','#ED93B1','#D4537E','#993556','#4B1528'], breaks:[.3,1.0,2.0,8.0],   labels:['<0.3','0.3–0.99','1.0–1.99','2.0–7.99','8.0+']}
+};
+
+var curMetric = 'waste';
+var markerLayer = null;
+
+// init map
+var leafMap = L.map('leafmap', {
+  scrollWheelZoom: false,
+  tap: true,
+  zoomControl: true
+}).setView([40.730, -73.970], 11);
+
+// Light/minimal CartoDB base — very muted, lets data pins stand out
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; <a href="https://openstreetmap.org">OSM</a> &copy; <a href="https://carto.com">CARTO</a>',
+  subdomains: 'abcd',
+  maxZoom: 19
+}).addTo(leafMap);
+
+function getColor(d, m) {
+  var v = d[m.key], b = m.breaks, c = m.colors;
+  return v <= b[0] ? c[0] : v <= b[1] ? c[1] : v <= b[2] ? c[2] : v <= b[3] ? c[3] : c[4];
+}
+
+function getSize(d, m) {
+  return Math.round(22 + (d[m.key] / m.max) * 20);
+}
+
+function verdict(d) {
+  if (d.name === 'Washington Heights') return {t:'#1 worst overall', bg:'#FCEBEB', c:'#791F1F'};
+  if (d.per100waste >= 0.30 && d.per100comp < 0.5) return {t:'Dirty & underreported', bg:'#FAEEDA', c:'#633806'};
+  if (d.per100waste <= 0.10 && d.per100comp >= 1.0) return {t:'Clean but complaining', bg:'#EAF3DE', c:'#27500A'};
+  if (d.per100waste >= 0.30) return {t:'High waste', bg:'#FAEEDA', c:'#633806'};
+  if (d.per100comp >= 1.0) return {t:'Complaint-heavy', bg:'#F4C0D1', c:'#4B1528'};
+  return {t:'Relatively clean', bg:'#EAF3DE', c:'#27500A'};
+}
+
+function makePopup(d) {
+  var v = verdict(d);
+  return '<div class="pp">' +
+    '<div class="pp-name">' + d.name + '</div>' +
+    '<div class="pp-street">' + d.street + '</div>' +
+    '<div class="pp-grid">' +
+      '<div class="pp-stat"><div class="pp-val" style="color:#D85A30">' + d.waste + '</div><div class="pp-lbl">Waste found</div></div>' +
+      '<div class="pp-stat"><div class="pp-val" style="color:#40537A">' + d.per100waste.toFixed(2) + '</div><div class="pp-lbl">Per 100 dogs</div></div>' +
+      '<div class="pp-stat"><div class="pp-val" style="color:#993556">' + d.complaints + '</div><div class="pp-lbl">311 complaints</div></div>' +
+    '</div>' +
+    '<div class="pp-verdict" style="background:' + v.bg + ';color:' + v.c + '">' + v.t + '</div>' +
+  '</div>';
+}
+
+function buildMarkers(m) {
+  if (markerLayer) { leafMap.removeLayer(markerLayer); }
+  markerLayer = L.layerGroup();
+
+  D.forEach(function(d) {
+    var col = getColor(d, m);
+    var sz = getSize(d, m);
+    var val = m.key === 'per100waste' || m.key === 'per100comp'
+      ? d[m.key].toFixed(2) : d[m.key];
+
+    var icon = L.divIcon({
+      className: '',
+      html: '<div class="bth-pin" style="width:' + sz + 'px;height:' + sz + 'px;background:' + col + ';font-size:' + Math.round(sz * 0.38) + 'px;">' + val + '</div>',
+      iconSize: [sz, sz],
+      iconAnchor: [sz/2, sz/2],
+      popupAnchor: [0, -(sz/2 + 4)]
+    });
+
+    var marker = L.marker([d.lat, d.lng], {icon: icon});
+    marker.bindPopup(makePopup(d), {className: 'bth-popup', maxWidth: 260});
+    markerLayer.addLayer(marker);
+  });
+
+  markerLayer.addTo(leafMap);
+}
+
+function buildLegend(m) {
+  document.getElementById('legend').innerHTML =
+    m.colors.map(function(c, i) {
+      return '<div class="leg-item"><div class="leg-dot" style="background:' + c + '"></div>' + m.labels[i] + '</div>';
+    }).join('') +
+    '<div class="leg-note">Pin size and label also scale with value. Tap any pin for full details.</div>';
+}
+
+function setMetric(key) {
+  curMetric = key;
+  document.querySelectorAll('.toggle-btn').forEach(function(b, i) {
+    b.classList.toggle('active', ['waste','per100waste','complaints','per100comp'][i] === key);
+  });
+  buildMarkers(METRICS[key]);
+  buildLegend(METRICS[key]);
+}
+
+setMetric('waste');
+</script>
+</body>
+</html>

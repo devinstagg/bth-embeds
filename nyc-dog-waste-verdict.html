@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
+<title>NYC Dog Waste: Final Rankings — Better Together Here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+/* ── SHARED BASE — mobile-first, iframe-safe ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #40537A;
+  --gold: #CA9B52;
+  --bg: #ffffff;
+  --text: #1a1a1a;
+  --muted: #666;
+  --faint: #999;
+  --border: rgba(0,0,0,0.09);
+  --surface: #f5f4f0;
+  --surface2: #eeedea;
+}
+html, body { width: 100%; overflow-x: hidden; }
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 1.5rem 1rem 2.5rem;
+  -webkit-font-smoothing: antialiased;
+  font-size: 16px;
+}
+.container { max-width: 680px; margin: 0 auto; width: 100%; }
+.eyebrow { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; }
+h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(20px, 5vw, 30px); font-weight: 700; line-height: 1.2; margin-bottom: .4rem; }
+.subhed { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: 1.5rem; }
+
+/* step nav */
+.step-nav { display: flex; margin-bottom: 1.5rem; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.step-btn { flex: 1; padding: 10px 6px; background: var(--bg); border: none; border-right: 1px solid var(--border); font-family: inherit; font-size: 11px; cursor: pointer; color: var(--muted); line-height: 1.3; text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; }
+.step-btn:last-child { border-right: none; }
+.step-num { display: block; font-size: 9px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+.step-btn.active { background: var(--navy); color: #fff; }
+.step-btn.active .step-num { color: rgba(255,255,255,.5); }
+.step-btn.done { background: var(--surface); }
+.step-btn.done .step-num { color: var(--gold); }
+
+/* callout */
+.callout { background: var(--surface); border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0; padding: .875rem 1rem; margin-bottom: 1.25rem; font-size: 13px; color: var(--muted); line-height: 1.65; }
+.callout strong { color: var(--text); font-weight: 500; }
+
+/* legend */
+.legend-row { display: flex; gap: 10px; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--muted); }
+.swatch { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+.swatch-bar { width: 9px; height: 9px; border-radius: 2px; background: #40537A; opacity: .5; flex-shrink: 0; }
+
+/* MOBILE-FIRST BAR ROW: label on top, bar below */
+.row-wrap { margin-bottom: 10px; opacity: 0; transform: translateX(-6px); transition: opacity .4s ease, transform .4s ease; }
+.row-wrap.vis { opacity: 1; transform: translateX(0); }
+.row-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; gap: 6px; }
+.row-label { font-size: 12px; font-weight: 500; color: var(--text); line-height: 1.2; }
+.row-label.hl { color: var(--navy); }
+.row-val { font-size: 12px; font-weight: 500; color: var(--muted); flex-shrink: 0; }
+.rank-pip { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; font-size: 9px; font-weight: 500; margin-left: 4px; vertical-align: middle; }
+.bars-stack { display: flex; flex-direction: column; gap: 3px; }
+.track { height: 18px; background: var(--surface2); border-radius: 3px; position: relative; overflow: hidden; }
+.fill { height: 100%; border-radius: 3px; position: absolute; left: 0; top: 0; width: 0%; transition: width .65s cubic-bezier(.25,.46,.45,.94); }
+.track-sm { height: 11px; background: #dde3ee; border-radius: 3px; position: relative; overflow: hidden; }
+.fill-sm { height: 100%; border-radius: 3px; background: #40537A; opacity: .55; position: absolute; left: 0; top: 0; width: 0%; transition: width .7s cubic-bezier(.25,.46,.45,.94) .1s; }
+.dog-label { font-size: 9px; color: #40537A; font-weight: 500; margin-top: 1px; }
+
+/* next button */
+.next-btn { display: flex; align-items: center; gap: 8px; margin-top: 1.5rem; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-family: inherit; font-size: 13px; font-weight: 500; color: var(--navy); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.next-btn:active { background: var(--surface); }
+.next-arrow { width: 20px; height: 20px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* footer */
+.note { font-size: 11px; color: var(--faint); margin-top: 1.25rem; line-height: 1.6; }
+.bth-credit { margin-top: 1rem; padding-top: .875rem; border-top: .5px solid var(--border); font-size: 11px; color: var(--faint); display: flex; align-items: center; gap: 5px; }
+.bth-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--navy); flex-shrink: 0; }
+a { color: var(--gold); text-decoration: none; }
+
+@media(min-width: 520px) {
+  body { padding: 2rem 1.5rem 3rem; }
+  .step-btn { font-size: 12px; padding: 11px 8px; }
+  .row-label { font-size: 13px; }
+  .track { height: 20px; }
+}
+.cards { display: flex; flex-direction: column; gap: 10px; }
+.card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; opacity: 0; transform: translateY(12px); transition: opacity .45s ease, transform .45s ease; }
+.card.vis { opacity: 1; transform: translateY(0); }
+.card-hdr { display: flex; align-items: center; gap: 10px; padding: .875rem 1rem; border-bottom: 1px solid var(--border); }
+.place { font-family: 'Playfair Display', Georgia, serif; font-size: 24px; font-weight: 700; min-width: 40px; text-align: center; flex-shrink: 0; }
+.card-name { font-size: 14px; font-weight: 500; line-height: 1.25; }
+.card-sub { font-size: 11px; color: var(--muted); font-style: italic; margin-top: 2px; }
+.pill { font-size: 10px; font-weight: 500; padding: 3px 9px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; margin-left: auto; }
+.scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.score { padding: .75rem .875rem; border-right: 1px solid var(--border); }
+.score:last-child { border-right: none; }
+.s-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin-bottom: 5px; line-height: 1.3; }
+.s-val { font-size: 17px; font-weight: 500; line-height: 1; margin-bottom: 3px; }
+.s-sub { font-size: 10px; color: var(--muted); }
+.s-bar { height: 3px; background: var(--surface2); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+.s-fill { height: 100%; border-radius: 2px; width: 0%; transition: width .8s cubic-bezier(.25,.46,.45,.94); }
+.footnote { margin-top: 1.25rem; padding: .875rem 1rem; background: var(--surface); border-radius: 8px; font-size: 12px; color: var(--muted); line-height: 1.65; opacity: 0; transition: opacity .5s .4s; }
+.footnote.vis { opacity: 1; }
+.footnote strong { color: var(--text); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="container">
+  <p class="eyebrow">Better Together Here · Final Rankings</p>
+  <h1>The sh*ttiest slice of sidewalk</h1>
+  <p class="subhed">After 60+ miles, 15 neighborhoods, and three metrics — here's the final verdict. Each score shows rank out of 15 across all three measures.</p>
+  <div class="cards" id="cards"></div>
+  <div class="footnote" id="footnote"><strong>How the final ranking works:</strong> Neighborhoods scored across three metrics — 311 complaints per 100 dogs, observed field waste per 100 dogs, and raw observed waste. Washington Heights is the only neighborhood ranked #1 on all three. The Upper East Side and Hell's Kitchen rank high on field data despite almost no 311 complaints, suggesting owner behavior is worse than neighbors report.</div>
+  <p class="note">Field survey: March 9–10, 2026. 311 data: 2025–2026 through March 10. Dog registration: nyc.gov, active licenses post-Jan 2020.</p>
+  <div class="bth-credit"><div class="bth-dot"></div><span>Better Together Here — <a href="https://bettertogetherhere.com">bettertogetherhere.com</a></span></div>
+</div>
+<script>
+// Shared animation trigger — works in sandboxed iframes, WP preview, all browsers
+// Uses scroll polling + immediate check, no IntersectionObserver dependency
+function onVisible(el, cb) {
+  var fired = false;
+  function check() {
+    if (fired) return;
+    var rect = el.getBoundingClientRect();
+    var inView = rect.top < (window.innerHeight || document.documentElement.clientHeight) * 1.1 && rect.bottom > -50;
+    if (inView) { fired = true; cb(); return true; }
+    return false;
+  }
+  // Always fire within 1.2s max (covers WP preview / sandboxed iframe)
+  var fallback = setTimeout(function() { if (!fired) { fired = true; cb(); } }, 1200);
+  // Try immediately
+  if (check()) { clearTimeout(fallback); return; }
+  // Poll on scroll + resize
+  function onScroll() { if (check()) { clearTimeout(fallback); window.removeEventListener('scroll', onScroll, true); window.removeEventListener('resize', onScroll); } }
+  window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  // Also poll via parent scroll (iframe inside WP)
+  try { window.parent.addEventListener('scroll', onScroll, { passive: true }); } catch(e) {}
+}
+
+function wCol(v) { return v>=25?'#A32D2D':v>=12?'#D85A30':v>=7?'#BA7517':v>=4?'#639922':'#3B6D11'; }
+function pCol(v) { return v>=1?'#A32D2D':v>=.3?'#D85A30':v>=.2?'#BA7517':v>=.1?'#639922':'#3B6D11'; }
+function cCol(v,mx) { var p=v/mx; return p>=.8?'#4B1528':p>=.5?'#993556':p>=.25?'#D4537E':p>=.1?'#ED93B1':'#F4C0D1'; }
+function rid(n) { return 'x'+n.replace(/[^a-z0-9]/gi,''); }
+function rankPip(r) {
+  var bg = r===1?'#FCEBEB':r<=3?'#FAEEDA':r>=12?'#EAF3DE':'#F1EFE8';
+  var col = r===1?'#A32D2D':r<=3?'#854F0B':r>=12?'#3B6D11':'#5F5E5A';
+  return '<span class="rank-pip" style="background:'+bg+';color:'+col+'">#'+r+'</span>';
+}
+
+var HOODS=[
+  {place:'1st',cls:'c1',name:'Washington Heights',sub:'Worst by every single measure',pill:'Clear #1 worst',
+   s311:'9.39',s311rank:1,sWaste:33,sWasteRank:1,sPer:'1.27',sPerRank:1,
+   b311:100,bWaste:100,bPer:100,col:'#A32D2D',
+   hdrBg:'#FDF1F1',placeCol:'#A32D2D',pillBg:'#FCEBEB',pillCol:'#791F1F'},
+  {place:'2nd',cls:'c2',name:'Upper East Side',sub:'High waste, almost no complaints',pill:'Silent but filthy',
+   s311:'0.45',s311rank:11,sWaste:14,sWasteRank:3,sPer:'0.42',sPerRank:2,
+   b311:5,bWaste:42,bPer:33,col:'#D85A30',
+   hdrBg:'#FDF5EE',placeCol:'#854F0B',pillBg:'#FAEEDA',pillCol:'#633806'},
+  {place:'3rd',cls:'c3',name:"Hell's Kitchen",sub:'Only 8 complaints — but 14 observed',pill:'Dirty & underreported',
+   s311:'0.18',s311rank:13,sWaste:14,sWasteRank:3,sPer:'0.32',sPerRank:3,
+   b311:2,bWaste:42,bPer:25,col:'#D85A30',
+   hdrBg:'#FDF5EE',placeCol:'#854F0B',pillBg:'#FAEEDA',pillCol:'#633806'},
+  {place:'Hon.',cls:'chm',name:'Park Slope',sub:'2nd most raw waste — saved by dog count',pill:'Honorable mention',
+   s311:'0.29',s311rank:8,sWaste:18,sWasteRank:2,sPer:'0.20',sPerRank:8,
+   b311:3,bWaste:55,bPer:16,col:'#888780',
+   hdrBg:'#F5F4F0',placeCol:'#5F5E5A',pillBg:'#F1EFE8',pillCol:'#444441'},
+  {place:'5th',cls:'c5',name:'Sunset Park',sub:"Gothamist's pick — our data says #5",pill:'Overstated by 311',
+   s311:'2.28',s311rank:3,sWaste:8,sWasteRank:6,sPer:'0.24',sPerRank:6,
+   b311:24,bWaste:24,bPer:19,col:'#185FA5',
+   hdrBg:'#EEF3F8',placeCol:'#40537A',pillBg:'#E6F1FB',pillCol:'#0C447C'},
+];
+
+function rp(r){var bg=r===1?'#FCEBEB':r<=3?'#FAEEDA':r>=12?'#EAF3DE':'#F1EFE8';var c=r===1?'#A32D2D':r<=3?'#854F0B':r>=12?'#3B6D11':'#5F5E5A';return '<span class="rank-pip" style="background:'+bg+';color:'+c+'">#'+r+'</span>';}
+
+var wrap=document.getElementById('cards');
+HOODS.forEach(function(n,i){
+  var c=document.createElement('div');
+  c.className='card'; c.style.transitionDelay=(i*100)+'ms';
+  c.innerHTML=
+    '<div class="card-hdr" style="background:'+n.hdrBg+'">'+
+      '<div class="place" style="color:'+n.placeCol+'">'+n.place+'</div>'+
+      '<div><div class="card-name">'+n.name+'</div><div class="card-sub">'+n.sub+'</div></div>'+
+      '<div class="pill" style="background:'+n.pillBg+';color:'+n.pillCol+'">'+n.pill+'</div>'+
+    '</div>'+
+    '<div class="scores">'+
+      '<div class="score"><div class="s-lbl">311 per 100 dogs</div><div class="s-val">'+n.s311+' '+rp(n.s311rank)+'</div><div class="s-sub">rank #'+n.s311rank+' of 15</div><div class="s-bar"><div class="s-fill" data-w="'+n.b311+'" style="background:'+n.col+';opacity:.7"></div></div></div>'+
+      '<div class="score"><div class="s-lbl">Field waste observed</div><div class="s-val">'+n.sWaste+' '+rp(n.sWasteRank)+'</div><div class="s-sub">rank #'+n.sWasteRank+' of 15</div><div class="s-bar"><div class="s-fill" data-w="'+n.bWaste+'" style="background:'+n.col+'"></div></div></div>'+
+      '<div class="score"><div class="s-lbl">Waste per 100 dogs</div><div class="s-val">'+n.sPer+' '+rp(n.sPerRank)+'</div><div class="s-sub">rank #'+n.sPerRank+' of 15</div><div class="s-bar"><div class="s-fill" data-w="'+n.bPer+'" style="background:'+n.col+'"></div></div></div>'+
+    '</div>';
+  wrap.appendChild(c);
+});
+
+onVisible(wrap, function(){
+  document.querySelectorAll('.card').forEach(function(c){c.classList.add('vis');});
+  document.getElementById('footnote').classList.add('vis');
+  setTimeout(function(){
+    document.querySelectorAll('.s-fill').forEach(function(el){el.style.width=el.dataset.w+'%';});
+  },300);
+});
+</script>
+</body>
+</html>

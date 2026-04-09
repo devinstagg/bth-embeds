@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
+<title>NYC Dog Waste: Doggie Density — Better Together Here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+/* ── SHARED BASE — mobile-first, iframe-safe ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #40537A;
+  --gold: #CA9B52;
+  --bg: #ffffff;
+  --text: #1a1a1a;
+  --muted: #666;
+  --faint: #999;
+  --border: rgba(0,0,0,0.09);
+  --surface: #f5f4f0;
+  --surface2: #eeedea;
+}
+html, body { width: 100%; overflow-x: hidden; }
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 1.5rem 1rem 2.5rem;
+  -webkit-font-smoothing: antialiased;
+  font-size: 16px;
+}
+.container { max-width: 680px; margin: 0 auto; width: 100%; }
+.eyebrow { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; }
+h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(20px, 5vw, 30px); font-weight: 700; line-height: 1.2; margin-bottom: .4rem; }
+.subhed { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: 1.5rem; }
+
+/* step nav */
+.step-nav { display: flex; margin-bottom: 1.5rem; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.step-btn { flex: 1; padding: 10px 6px; background: var(--bg); border: none; border-right: 1px solid var(--border); font-family: inherit; font-size: 11px; cursor: pointer; color: var(--muted); line-height: 1.3; text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; }
+.step-btn:last-child { border-right: none; }
+.step-num { display: block; font-size: 9px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+.step-btn.active { background: var(--navy); color: #fff; }
+.step-btn.active .step-num { color: rgba(255,255,255,.5); }
+.step-btn.done { background: var(--surface); }
+.step-btn.done .step-num { color: var(--gold); }
+
+/* callout */
+.callout { background: var(--surface); border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0; padding: .875rem 1rem; margin-bottom: 1.25rem; font-size: 13px; color: var(--muted); line-height: 1.65; }
+.callout strong { color: var(--text); font-weight: 500; }
+
+/* legend */
+.legend-row { display: flex; gap: 10px; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--muted); }
+.swatch { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+.swatch-bar { width: 9px; height: 9px; border-radius: 2px; background: #40537A; opacity: .5; flex-shrink: 0; }
+
+/* MOBILE-FIRST BAR ROW: label on top, bar below */
+.row-wrap { margin-bottom: 10px; opacity: 0; transform: translateX(-6px); transition: opacity .4s ease, transform .4s ease; }
+.row-wrap.vis { opacity: 1; transform: translateX(0); }
+.row-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; gap: 6px; }
+.row-label { font-size: 12px; font-weight: 500; color: var(--text); line-height: 1.2; }
+.row-label.hl { color: var(--navy); }
+.row-val { font-size: 12px; font-weight: 500; color: var(--muted); flex-shrink: 0; }
+.rank-pip { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; font-size: 9px; font-weight: 500; margin-left: 4px; vertical-align: middle; }
+.bars-stack { display: flex; flex-direction: column; gap: 3px; }
+.track { height: 18px; background: var(--surface2); border-radius: 3px; position: relative; overflow: hidden; }
+.fill { height: 100%; border-radius: 3px; position: absolute; left: 0; top: 0; width: 0%; transition: width .65s cubic-bezier(.25,.46,.45,.94); }
+.track-sm { height: 11px; background: #dde3ee; border-radius: 3px; position: relative; overflow: hidden; }
+.fill-sm { height: 100%; border-radius: 3px; background: #40537A; opacity: .55; position: absolute; left: 0; top: 0; width: 0%; transition: width .7s cubic-bezier(.25,.46,.45,.94) .1s; }
+.dog-label { font-size: 9px; color: #40537A; font-weight: 500; margin-top: 1px; }
+
+/* next button */
+.next-btn { display: flex; align-items: center; gap: 8px; margin-top: 1.5rem; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-family: inherit; font-size: 13px; font-weight: 500; color: var(--navy); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.next-btn:active { background: var(--surface); }
+.next-arrow { width: 20px; height: 20px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* footer */
+.note { font-size: 11px; color: var(--faint); margin-top: 1.25rem; line-height: 1.6; }
+.bth-credit { margin-top: 1rem; padding-top: .875rem; border-top: .5px solid var(--border); font-size: 11px; color: var(--faint); display: flex; align-items: center; gap: 5px; }
+.bth-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--navy); flex-shrink: 0; }
+a { color: var(--gold); text-decoration: none; }
+
+@media(min-width: 520px) {
+  body { padding: 2rem 1.5rem 3rem; }
+  .step-btn { font-size: 12px; padding: 11px 8px; }
+  .row-label { font-size: 13px; }
+  .track { height: 20px; }
+}
+/* slope chart */
+.slope-svg { width: 100%; display: block; overflow: visible; }
+.s-line { fill: none; stroke-width: 1.5; opacity: 0; transition: opacity .4s; }
+.s-line.vis { opacity: 1; }
+.s-dot { opacity: 0; transition: opacity .3s; }
+.s-dot.vis { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+  <p class="eyebrow">Better Together Here · Field Research 2026</p>
+  <h1>Dog density is the key metric</h1>
+  <p class="subhed">Raw counts don't tell the full story. Accounting for each neighborhood's dog population changes the rankings — sometimes dramatically.</p>
+  <div class="step-nav">
+    <button class="step-btn active" onclick="goTo(0)"><span class="step-num">Step 1</span>Raw count</button>
+    <button class="step-btn" onclick="goTo(1)"><span class="step-num">Step 2</span>+ Per 100 dogs</button>
+    <button class="step-btn" onclick="goTo(2)"><span class="step-num">Step 3</span>Who moved?</button>
+  </div>
+  <div class="callout" id="callout"></div>
+  <div class="legend-row" id="legend"></div>
+  <div id="chart"></div>
+  <div id="slope-chart" style="display:none"></div>
+  <button class="next-btn" id="next-btn" onclick="nextStep()">
+    <div class="next-arrow">&#8594;</div><span id="next-lbl"></span>
+  </button>
+  <p class="note" id="note"></p>
+  <div class="bth-credit"><div class="bth-dot"></div><span>Better Together Here — <a href="https://bettertogetherhere.com">bettertogetherhere.com</a></span></div>
+</div>
+<script>
+// Shared animation trigger — works in sandboxed iframes, WP preview, all browsers
+// Uses scroll polling + immediate check, no IntersectionObserver dependency
+function onVisible(el, cb) {
+  var fired = false;
+  function check() {
+    if (fired) return;
+    var rect = el.getBoundingClientRect();
+    var inView = rect.top < (window.innerHeight || document.documentElement.clientHeight) * 1.1 && rect.bottom > -50;
+    if (inView) { fired = true; cb(); return true; }
+    return false;
+  }
+  // Always fire within 1.2s max (covers WP preview / sandboxed iframe)
+  var fallback = setTimeout(function() { if (!fired) { fired = true; cb(); } }, 1200);
+  // Try immediately
+  if (check()) { clearTimeout(fallback); return; }
+  // Poll on scroll + resize
+  function onScroll() { if (check()) { clearTimeout(fallback); window.removeEventListener('scroll', onScroll, true); window.removeEventListener('resize', onScroll); } }
+  window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  // Also poll via parent scroll (iframe inside WP)
+  try { window.parent.addEventListener('scroll', onScroll, { passive: true }); } catch(e) {}
+}
+
+function wCol(v) { return v>=25?'#A32D2D':v>=12?'#D85A30':v>=7?'#BA7517':v>=4?'#639922':'#3B6D11'; }
+function pCol(v) { return v>=1?'#A32D2D':v>=.3?'#D85A30':v>=.2?'#BA7517':v>=.1?'#639922':'#3B6D11'; }
+function cCol(v,mx) { var p=v/mx; return p>=.8?'#4B1528':p>=.5?'#993556':p>=.25?'#D4537E':p>=.1?'#ED93B1':'#F4C0D1'; }
+function rid(n) { return 'x'+n.replace(/[^a-z0-9]/gi,''); }
+function rankPip(r) {
+  var bg = r===1?'#FCEBEB':r<=3?'#FAEEDA':r>=12?'#EAF3DE':'#F1EFE8';
+  var col = r===1?'#A32D2D':r<=3?'#854F0B':r>=12?'#3B6D11':'#5F5E5A';
+  return '<span class="rank-pip" style="background:'+bg+';color:'+col+'">#'+r+'</span>';
+}
+
+var D=[
+  {name:"Washington Heights",waste:33,dogs:2589},{name:"Park Slope",waste:18,dogs:8821},
+  {name:"Upper East Side",waste:14,dogs:3325},{name:"Hell's Kitchen",waste:14,dogs:4365},
+  {name:"Greenwich Village",waste:14,dogs:5135},{name:"Harlem",waste:8,dogs:3387},
+  {name:"Sunset Park",waste:8,dogs:3331},{name:"Chelsea",waste:6,dogs:7813},
+  {name:"Bushwick",waste:5,dogs:2429},{name:"Lower East Side",waste:5,dogs:4731},
+  {name:"Flatbush",waste:4,dogs:4444},{name:"Upper West Side",waste:4,dogs:7976},
+  {name:"Astoria",waste:3,dogs:1957},{name:"Crown Heights",waste:3,dogs:2992},
+  {name:"FiDi",waste:3,dogs:2982}
+];
+D.forEach(function(d){d.per100=Math.round(d.waste/d.dogs*10000)/100;});
+var byW=[].concat(D).sort(function(a,b){return b.waste-a.waste;});
+var byP=[].concat(D).sort(function(a,b){return b.per100-a.per100;});
+var mxW=33,mxP=1.27;
+var rawRank={},perRank={};
+byW.forEach(function(d,i){rawRank[d.name]=i+1;});
+byP.forEach(function(d,i){perRank[d.name]=i+1;});
+
+var STEPS=[
+  {callout:'<strong>Start with what we observed in the field.</strong> Washington Heights (33), Park Slope (18), and a three-way tie at 14 lead the raw count. But is this the full picture?',
+   legend:'<div class="legend-item"><div class="swatch" style="background:#A32D2D"></div>25+</div><div class="legend-item"><div class="swatch" style="background:#D85A30"></div>12–24</div><div class="legend-item"><div class="swatch" style="background:#BA7517"></div>7–11</div><div class="legend-item"><div class="swatch" style="background:#639922"></div>4–6</div><div class="legend-item"><div class="swatch" style="background:#3B6D11"></div>1–3</div>',
+   note:'Field survey: 1,000 ft on both sides of the street per neighborhood, March 9–10, 2026.',next:'Add per 100 dogs',mode:'raw'},
+  {callout:'<strong>Adding the per-100-dogs bar changes everything.</strong> Park Slope\'s 18 instances yield just 0.20 per 100 dogs. The Upper West Side (4 observed, ~8,000 dogs) is the cleanest relative performer. Washington Heights stays worst by both measures.',
+   legend:'<div class="legend-item"><div class="swatch" style="background:#888;opacity:.5"></div>Raw waste</div><div class="legend-item"><div class="swatch" style="background:#40537A"></div>Per 100 dogs</div>',
+   note:'Dog registration via nyc.gov, active licenses post-Jan 2020.',next:'See who moved',mode:'dual'},
+  {callout:'<strong>Each line connects a neighborhood\'s raw rank (left) to its per-100-dogs rank (right).</strong> Climbers are better than they looked. Fallers are worse. Washington Heights is the only #1 on both sides.',
+   legend:'<div class="legend-item"><div class="swatch" style="background:#1D9E75"></div>Climbed ↑</div><div class="legend-item"><div class="swatch" style="background:#D85A30"></div>Fell ↓</div><div class="legend-item"><div class="swatch" style="background:#ccc"></div>Similar</div>',
+   note:'Rankings based on March 9–10, 2026 field data normalized by registered dog count.',next:null,mode:'slope'}
+];
+
+var cur=0;
+
+function buildBarChart(mode) {
+  var ch=document.getElementById('chart');
+  ch.innerHTML='';
+  byW.forEach(function(d,i) {
+    var id=rid(d.name);
+    var el=document.createElement('div');
+    el.className='row-wrap'; el.id='row-'+id; el.dataset.name=d.name;
+    el.style.transitionDelay=(i*28)+'ms';
+    el.innerHTML=
+      '<div class="row-top">'+
+        '<span class="row-label'+(d.name==='Washington Heights'?' hl':'')+'">'+d.name+'</span>'+
+        '<span class="row-val">'+d.waste+'</span>'+
+      '</div>'+
+      '<div class="bars-stack">'+
+        '<div class="track"><div class="fill" id="fl-'+id+'" style="background:'+wCol(d.waste)+';width:0%"></div></div>'+
+        (mode==='dual'?'<div class="track" style="background:#e8ecf2;height:11px"><div class="fill" id="fl2-'+id+'" style="background:'+pCol(d.per100)+';width:0%;height:100%"></div></div>':'')+
+      '</div>';
+    ch.appendChild(el);
+  });
+
+  onVisible(ch, function() {
+    byW.forEach(function(d,i) {
+      var id=rid(d.name);
+      setTimeout(function(){
+        var el=document.getElementById('row-'+id);
+        var fl=document.getElementById('fl-'+id);
+        if(el)el.classList.add('vis');
+        if(fl)fl.style.width=(d.waste/mxW*100).toFixed(1)+'%';
+        if(mode==='dual'){
+          var fl2=document.getElementById('fl2-'+id);
+          if(fl2)setTimeout(function(){fl2.style.width=(d.per100/mxP*100).toFixed(1)+'%';},300);
+        }
+      },i*28);
+    });
+  });
+}
+
+function buildSlope() {
+  var sc=document.getElementById('slope-chart');
+  sc.style.display='block';
+  var isMobile=window.innerWidth<480;
+  var svgW=isMobile?320:500;
+  var rowH=isMobile?26:30;
+  var topPad=32, n=15;
+  var svgH=topPad+n*rowH+16;
+  var lx=isMobile?100:130, rx=isMobile?220:370;
+  var lblLeft=lx-8, lblRight=rx+8;
+
+  function yPos(rank){return topPad+(rank-1)*rowH+rowH/2;}
+
+  var svg='<svg class="slope-svg" viewBox="0 0 '+svgW+' '+svgH+'" xmlns="http://www.w3.org/2000/svg">';
+  svg+='<text x="'+lx+'" y="20" text-anchor="middle" font-size="10" fill="#999" font-family="DM Sans,sans-serif">Raw rank</text>';
+  svg+='<text x="'+rx+'" y="20" text-anchor="middle" font-size="10" fill="#999" font-family="DM Sans,sans-serif">Per-100-dogs rank</text>';
+  svg+='<line x1="'+lx+'" y1="26" x2="'+lx+'" y2="'+(svgH-8)+'" stroke="#e5e3de" stroke-width="1"/>';
+  svg+='<line x1="'+rx+'" y1="26" x2="'+rx+'" y2="'+(svgH-8)+'" stroke="#e5e3de" stroke-width="1"/>';
+
+  byW.forEach(function(d){
+    var rr=rawRank[d.name], pr=perRank[d.name];
+    var change=rr-pr;
+    var col=change>=3?'#1D9E75':change<=-3?'#D85A30':'#ccc';
+    var id=rid(d.name);
+    var nameClass=change>=3?'#0F6E56':change<=-3?'#993C1D':'#999';
+    var fs=isMobile?9:10;
+    var nfs=isMobile?9:11;
+    svg+='<line id="sl-'+id+'" x1="'+lx+'" y1="'+yPos(rr)+'" x2="'+rx+'" y2="'+yPos(pr)+'" stroke="'+col+'" stroke-width="'+(Math.abs(change)>=3?2:1.2)+'" class="s-line" stroke-linecap="round"/>';
+    svg+='<circle id="dl-'+id+'" cx="'+lx+'" cy="'+yPos(rr)+'" r="4" fill="'+col+'" class="s-dot"/>';
+    svg+='<circle id="dr-'+id+'" cx="'+rx+'" cy="'+yPos(pr)+'" r="4" fill="'+col+'" class="s-dot"/>';
+    svg+='<text x="'+(lblLeft-2)+'" y="'+(yPos(rr)+3.5)+'" text-anchor="end" font-size="'+nfs+'" fill="'+nameClass+'" font-family="DM Sans,sans-serif"'+(change>=3?' font-weight="500"':change<=-3?' font-weight="500"':'')+'>'+d.name+'</text>';
+    svg+='<text x="'+(lx+7)+'" y="'+(yPos(rr)+3.5)+'" font-size="'+fs+'" fill="#bbb" font-family="DM Sans,sans-serif">#'+rr+'</text>';
+    svg+='<text x="'+(rx+7)+'" y="'+(yPos(pr)+3.5)+'" font-size="'+fs+'" fill="#bbb" font-family="DM Sans,sans-serif">#'+pr+(Math.abs(change)>=3?' <tspan fill="'+col+'" font-weight="500">'+(change>0?'+':'')+change+'</tspan>':'')+'</text>';
+  });
+  svg+='</svg>';
+  sc.innerHTML=svg;
+
+  onVisible(sc, function(){
+    sc.querySelectorAll('.s-line,.s-dot').forEach(function(el,i){
+      setTimeout(function(){el.classList.add('vis');},i*15);
+    });
+  });
+}
+
+function goTo(si) {
+  if(si===cur)return; cur=si;
+  var s=STEPS[si];
+  document.querySelectorAll('.step-btn').forEach(function(b,i){
+    b.classList.remove('active','done');
+    if(i<si)b.classList.add('done'); else if(i===si)b.classList.add('active');
+  });
+  document.getElementById('callout').innerHTML=s.callout;
+  document.getElementById('legend').innerHTML=s.legend;
+  document.getElementById('note').textContent=s.note;
+  var nb=document.getElementById('next-btn');
+  if(s.next){nb.style.display='flex';document.getElementById('next-lbl').textContent=s.next;}
+  else{nb.style.display='none';}
+
+  if(s.mode==='slope'){
+    document.getElementById('chart').innerHTML='';
+    buildSlope();
+  } else {
+    document.getElementById('slope-chart').style.display='none';
+    document.getElementById('slope-chart').innerHTML='';
+    buildBarChart(s.mode);
+  }
+}
+function nextStep(){if(cur<2)goTo(cur+1);}
+(function(){var s=STEPS[0];document.getElementById('callout').innerHTML=s.callout;document.getElementById('legend').innerHTML=s.legend;document.getElementById('note').textContent=s.note;document.getElementById('next-lbl').textContent=s.next;buildBarChart('raw');})();
+</script>
+</body>
+</html>

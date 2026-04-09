@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
+<title>NYC Dog Waste: Field Data — Better Together Here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+/* ── SHARED BASE — mobile-first, iframe-safe ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #40537A;
+  --gold: #CA9B52;
+  --bg: #ffffff;
+  --text: #1a1a1a;
+  --muted: #666;
+  --faint: #999;
+  --border: rgba(0,0,0,0.09);
+  --surface: #f5f4f0;
+  --surface2: #eeedea;
+}
+html, body { width: 100%; overflow-x: hidden; }
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 1.5rem 1rem 2.5rem;
+  -webkit-font-smoothing: antialiased;
+  font-size: 16px;
+}
+.container { max-width: 680px; margin: 0 auto; width: 100%; }
+.eyebrow { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; }
+h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(20px, 5vw, 30px); font-weight: 700; line-height: 1.2; margin-bottom: .4rem; }
+.subhed { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: 1.5rem; }
+
+/* step nav */
+.step-nav { display: flex; margin-bottom: 1.5rem; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.step-btn { flex: 1; padding: 10px 6px; background: var(--bg); border: none; border-right: 1px solid var(--border); font-family: inherit; font-size: 11px; cursor: pointer; color: var(--muted); line-height: 1.3; text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; }
+.step-btn:last-child { border-right: none; }
+.step-num { display: block; font-size: 9px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+.step-btn.active { background: var(--navy); color: #fff; }
+.step-btn.active .step-num { color: rgba(255,255,255,.5); }
+.step-btn.done { background: var(--surface); }
+.step-btn.done .step-num { color: var(--gold); }
+
+/* callout */
+.callout { background: var(--surface); border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0; padding: .875rem 1rem; margin-bottom: 1.25rem; font-size: 13px; color: var(--muted); line-height: 1.65; }
+.callout strong { color: var(--text); font-weight: 500; }
+
+/* legend */
+.legend-row { display: flex; gap: 10px; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--muted); }
+.swatch { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+.swatch-bar { width: 9px; height: 9px; border-radius: 2px; background: #40537A; opacity: .5; flex-shrink: 0; }
+
+/* MOBILE-FIRST BAR ROW: label on top, bar below */
+.row-wrap { margin-bottom: 10px; opacity: 0; transform: translateX(-6px); transition: opacity .4s ease, transform .4s ease; }
+.row-wrap.vis { opacity: 1; transform: translateX(0); }
+.row-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; gap: 6px; }
+.row-label { font-size: 12px; font-weight: 500; color: var(--text); line-height: 1.2; }
+.row-label.hl { color: var(--navy); }
+.row-val { font-size: 12px; font-weight: 500; color: var(--muted); flex-shrink: 0; }
+.rank-pip { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; font-size: 9px; font-weight: 500; margin-left: 4px; vertical-align: middle; }
+.bars-stack { display: flex; flex-direction: column; gap: 3px; }
+.track { height: 18px; background: var(--surface2); border-radius: 3px; position: relative; overflow: hidden; }
+.fill { height: 100%; border-radius: 3px; position: absolute; left: 0; top: 0; width: 0%; transition: width .65s cubic-bezier(.25,.46,.45,.94); }
+.track-sm { height: 11px; background: #dde3ee; border-radius: 3px; position: relative; overflow: hidden; }
+.fill-sm { height: 100%; border-radius: 3px; background: #40537A; opacity: .55; position: absolute; left: 0; top: 0; width: 0%; transition: width .7s cubic-bezier(.25,.46,.45,.94) .1s; }
+.dog-label { font-size: 9px; color: #40537A; font-weight: 500; margin-top: 1px; }
+
+/* next button */
+.next-btn { display: flex; align-items: center; gap: 8px; margin-top: 1.5rem; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-family: inherit; font-size: 13px; font-weight: 500; color: var(--navy); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.next-btn:active { background: var(--surface); }
+.next-arrow { width: 20px; height: 20px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* footer */
+.note { font-size: 11px; color: var(--faint); margin-top: 1.25rem; line-height: 1.6; }
+.bth-credit { margin-top: 1rem; padding-top: .875rem; border-top: .5px solid var(--border); font-size: 11px; color: var(--faint); display: flex; align-items: center; gap: 5px; }
+.bth-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--navy); flex-shrink: 0; }
+a { color: var(--gold); text-decoration: none; }
+
+@media(min-width: 520px) {
+  body { padding: 2rem 1.5rem 3rem; }
+  .step-btn { font-size: 12px; padding: 11px 8px; }
+  .row-label { font-size: 13px; }
+  .track { height: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <p class="eyebrow">Better Together Here · Field Research 2026</p>
+  <h1>Who's not picking up after their dog?</h1>
+  <p class="subhed">60+ miles biked across 15 NYC neighborhoods, counting every piece of dog waste in 2,000 feet of sidewalk per neighborhood.</p>
+  <div class="step-nav">
+    <button class="step-btn active" onclick="goTo(0)"><span class="step-num">Step 1</span>Observed waste</button>
+    <button class="step-btn" onclick="goTo(1)"><span class="step-num">Step 2</span>+ Dog population</button>
+    <button class="step-btn" onclick="goTo(2)"><span class="step-num">Step 3</span>Per 100 dogs</button>
+  </div>
+  <div class="callout" id="callout"></div>
+  <div class="legend-row" id="legend"></div>
+  <div id="chart"></div>
+  <button class="next-btn" id="next-btn" onclick="nextStep()">
+    <div class="next-arrow">&#8594;</div><span id="next-lbl"></span>
+  </button>
+  <p class="note" id="note"></p>
+  <div class="bth-credit"><div class="bth-dot"></div><span>Better Together Here — <a href="https://bettertogetherhere.com">bettertogetherhere.com</a></span></div>
+</div>
+<script>
+// Shared animation trigger — works in sandboxed iframes, WP preview, all browsers
+// Uses scroll polling + immediate check, no IntersectionObserver dependency
+function onVisible(el, cb) {
+  var fired = false;
+  function check() {
+    if (fired) return;
+    var rect = el.getBoundingClientRect();
+    var inView = rect.top < (window.innerHeight || document.documentElement.clientHeight) * 1.1 && rect.bottom > -50;
+    if (inView) { fired = true; cb(); return true; }
+    return false;
+  }
+  // Always fire within 1.2s max (covers WP preview / sandboxed iframe)
+  var fallback = setTimeout(function() { if (!fired) { fired = true; cb(); } }, 1200);
+  // Try immediately
+  if (check()) { clearTimeout(fallback); return; }
+  // Poll on scroll + resize
+  function onScroll() { if (check()) { clearTimeout(fallback); window.removeEventListener('scroll', onScroll, true); window.removeEventListener('resize', onScroll); } }
+  window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  // Also poll via parent scroll (iframe inside WP)
+  try { window.parent.addEventListener('scroll', onScroll, { passive: true }); } catch(e) {}
+}
+
+function wCol(v) { return v>=25?'#A32D2D':v>=12?'#D85A30':v>=7?'#BA7517':v>=4?'#639922':'#3B6D11'; }
+function pCol(v) { return v>=1?'#A32D2D':v>=.3?'#D85A30':v>=.2?'#BA7517':v>=.1?'#639922':'#3B6D11'; }
+function cCol(v,mx) { var p=v/mx; return p>=.8?'#4B1528':p>=.5?'#993556':p>=.25?'#D4537E':p>=.1?'#ED93B1':'#F4C0D1'; }
+function rid(n) { return 'x'+n.replace(/[^a-z0-9]/gi,''); }
+function rankPip(r) {
+  var bg = r===1?'#FCEBEB':r<=3?'#FAEEDA':r>=12?'#EAF3DE':'#F1EFE8';
+  var col = r===1?'#A32D2D':r<=3?'#854F0B':r>=12?'#3B6D11':'#5F5E5A';
+  return '<span class="rank-pip" style="background:'+bg+';color:'+col+'">#'+r+'</span>';
+}
+
+var D=[
+  {name:"Washington Heights",waste:33,dogs:2589},{name:"Park Slope",waste:18,dogs:8821},
+  {name:"Upper East Side",waste:14,dogs:3325},{name:"Hell's Kitchen",waste:14,dogs:4365},
+  {name:"Greenwich Village",waste:14,dogs:5135},{name:"Harlem",waste:8,dogs:3387},
+  {name:"Sunset Park",waste:8,dogs:3331},{name:"Chelsea",waste:6,dogs:7813},
+  {name:"Bushwick",waste:5,dogs:2429},{name:"Lower East Side",waste:5,dogs:4731},
+  {name:"Flatbush",waste:4,dogs:4444},{name:"Upper West Side",waste:4,dogs:7976},
+  {name:"Astoria",waste:3,dogs:1957},{name:"Crown Heights",waste:3,dogs:2992},
+  {name:"FiDi",waste:3,dogs:2982}
+];
+D.forEach(function(d){d.per100=Math.round(d.waste/d.dogs*10000)/100;});
+var byW=[].concat(D).sort(function(a,b){return b.waste-a.waste;});
+var byP=[].concat(D).sort(function(a,b){return b.per100-a.per100;});
+var mxW=33,mxDg=8821,mxP=1.27;
+
+var STEPS=[
+  {order:byW,callout:'<strong>Washington Heights leads by a wide margin</strong> — 33 instances in 2,000 surveyed feet. Park Slope is a distant second at 18. FiDi, Crown Heights, and Astoria each had just 3.',
+   legend:'<div class="legend-item"><div class="swatch" style="background:#A32D2D"></div>25+</div><div class="legend-item"><div class="swatch" style="background:#D85A30"></div>12–24</div><div class="legend-item"><div class="swatch" style="background:#BA7517"></div>7–11</div><div class="legend-item"><div class="swatch" style="background:#639922"></div>4–6</div><div class="legend-item"><div class="swatch" style="background:#3B6D11"></div>1–3</div>',
+   note:'Field survey: 1,000 ft on both sides of the street per neighborhood, March 9–10, 2026.',next:'Add dog population',showDogs:false,showP:false},
+  {order:byW,callout:'<strong>But dog populations vary enormously.</strong> Park Slope has nearly 9,000 registered dogs — 3× Washington Heights\' 2,589. Chelsea and the Upper West Side have massive dog populations but comparatively clean streets.',
+   legend:'<div class="legend-item"><div class="swatch" style="background:#D85A30"></div>Observed waste</div><div class="legend-item"><div class="swatch-bar"></div>Registered dogs (proportional)</div>',
+   note:'Dog registration via nyc.gov, active licenses post-Jan 2020. NYC estimates ~20% of actual dogs are registered.',next:'See waste per 100 dogs',showDogs:true,showP:false},
+  {order:byP,callout:'<strong>Normalized for dog population, the ranking shifts.</strong> Washington Heights stays #1 at 1.27 per 100 dogs. Park Slope drops to 8th. Upper East Side, Hell\'s Kitchen, and Greenwich Village all climb.',
+   legend:'<div class="legend-item"><div class="swatch" style="background:#A32D2D"></div>1.00+/100 dogs</div><div class="legend-item"><div class="swatch" style="background:#D85A30"></div>0.30–0.99</div><div class="legend-item"><div class="swatch" style="background:#BA7517"></div>0.20–0.29</div><div class="legend-item"><div class="swatch" style="background:#639922"></div>0.10–0.19</div><div class="legend-item"><div class="swatch" style="background:#3B6D11"></div>under 0.10</div>',
+   note:'Waste per 100 dogs = observed ÷ registered dogs × 100.',next:null,showDogs:false,showP:true}
+];
+
+var cur=0, animating=false;
+
+function buildChart(si) {
+  animating=false;
+  var s=STEPS[si], ch=document.getElementById('chart');
+  ch.innerHTML='';
+  s.order.forEach(function(d,i) {
+    var id=rid(d.name), isP=s.showP;
+    var col=isP?pCol(d.per100):wCol(d.waste);
+    var val=isP?d.per100.toFixed(2):d.waste;
+    var pct=isP?(d.per100/mxP*100):(d.waste/mxW*100);
+    var rank=i+1;
+    var el=document.createElement('div');
+    el.className='row-wrap'; el.id='row-'+id; el.dataset.name=d.name;
+    el.style.transitionDelay=(i*30)+'ms';
+    el.innerHTML=
+      '<div class="row-top">'+
+        '<span class="row-label'+(d.name==='Washington Heights'?' hl':'')+'">'+(rank<=3||isP?rankPip(rank):'')+d.name+'</span>'+
+        '<span class="row-val">'+val+(isP?' /100':'')+'</span>'+
+      '</div>'+
+      '<div class="bars-stack">'+
+        '<div class="track"><div class="fill" id="fl-'+id+'" style="background:'+col+';width:0%"></div></div>'+
+        (s.showDogs?'<div class="track-sm"><div class="fill-sm" id="fs-'+id+'" style="width:0%"></div></div><div class="dog-label" id="dl-'+id+'"></div>':'')+
+      '</div>';
+    ch.appendChild(el);
+  });
+
+  onVisible(ch, function() {
+    animating=true;
+    s.order.forEach(function(d,i) {
+      var id=rid(d.name), isP=s.showP;
+      var pct=isP?(d.per100/mxP*100):(d.waste/mxW*100);
+      setTimeout(function() {
+        var el=document.getElementById('row-'+id);
+        var fl=document.getElementById('fl-'+id);
+        if(el) el.classList.add('vis');
+        if(fl) fl.style.width=pct.toFixed(1)+'%';
+        if(s.showDogs) {
+          var fs=document.getElementById('fs-'+id);
+          var dl=document.getElementById('dl-'+id);
+          if(fs) setTimeout(function(){fs.style.width=(d.dogs/mxDg*100).toFixed(1)+'%';},200);
+          if(dl) setTimeout(function(){dl.textContent=d.dogs.toLocaleString()+' registered dogs';},500);
+        }
+      }, i*35);
+    });
+  });
+}
+
+function animReorder(newOrder) {
+  var ch=document.getElementById('chart');
+  var rows=Array.from(ch.querySelectorAll('.row-wrap'));
+  var old={};
+  rows.forEach(function(r){old[r.dataset.name]=r.getBoundingClientRect().top;});
+  newOrder.forEach(function(d){var r=ch.querySelector('[data-name="'+d.name+'"]');if(r)ch.appendChild(r);});
+  rows.forEach(function(r){
+    var delta=old[r.dataset.name]-r.getBoundingClientRect().top;
+    if(Math.abs(delta)>1){
+      r.style.transition='none';r.style.transform='translateY('+delta+'px)';
+      requestAnimationFrame(function(){r.style.transition='transform .5s cubic-bezier(.4,0,.2,1)';r.style.transform='translateY(0)';});
+    }
+  });
+}
+
+function goTo(si) {
+  if(si===cur)return;
+  cur=si;
+  var s=STEPS[si];
+  document.querySelectorAll('.step-btn').forEach(function(b,i){
+    b.classList.remove('active','done');
+    if(i<si)b.classList.add('done'); else if(i===si)b.classList.add('active');
+  });
+  document.getElementById('callout').innerHTML=s.callout;
+  document.getElementById('legend').innerHTML=s.legend;
+  document.getElementById('note').textContent=s.note;
+  var nb=document.getElementById('next-btn');
+  if(s.next){nb.style.display='flex';document.getElementById('next-lbl').textContent=s.next;}
+  else{nb.style.display='none';}
+
+  if(si===2) {
+    animReorder(byP);
+    setTimeout(function(){
+      byP.forEach(function(d,i){
+        var id=rid(d.name), rk=i+1;
+        var fl=document.getElementById('fl-'+id);
+        var el=document.getElementById('row-'+id);
+        if(fl){fl.style.background=pCol(d.per100);fl.style.width=(d.per100/mxP*100).toFixed(1)+'%';}
+        if(el){
+          el.querySelector('.row-label').innerHTML=rankPip(rk)+d.name;
+          el.querySelector('.row-val').textContent=d.per100.toFixed(2)+' /100';
+        }
+      });
+    },220);
+  } else { buildChart(si); }
+}
+function nextStep(){if(cur<2)goTo(cur+1);}
+
+(function(){
+  var s=STEPS[0];
+  document.getElementById('callout').innerHTML=s.callout;
+  document.getElementById('legend').innerHTML=s.legend;
+  document.getElementById('note').textContent=s.note;
+  document.getElementById('next-lbl').textContent=s.next;
+  buildChart(0);
+})();
+</script>
+</body>
+</html>
